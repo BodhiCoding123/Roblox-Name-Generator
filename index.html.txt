@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox Username Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .theme-selector {
+            margin-bottom: 30px;
+        }
+
+        .theme-label {
+            display: block;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 1.1rem;
+        }
+
+        .theme-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .theme-btn {
+            padding: 12px 20px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .theme-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .theme-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .usernames {
+            display: grid;
+            gap: 15px;
+        }
+
+        .username-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: #f7fafc;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .username-item:hover {
+            border-color: #667eea;
+            transform: translateY(-1px);
+        }
+
+        .username-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #4a5568;
+            flex: 1;
+        }
+
+        .copy-btn {
+            padding: 8px 16px;
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-left: 15px;
+        }
+
+        .copy-btn:hover {
+            background: #38a169;
+            transform: scale(1.05);
+        }
+
+        .copy-btn.copied {
+            background: #9f7aea;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #a0aec0;
+            font-style: italic;
+            padding: 40px 20px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .theme-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .username-item {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .copy-btn {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Roblox Username Generator</h1>
+        
+        <div class="theme-selector">
+            <label class="theme-label">Choose a theme:</label>
+            <div class="theme-buttons">
+                <button class="theme-btn active" data-theme="gaming">🎮 Gaming</button>
+                <button class="theme-btn" data-theme="cute">🌸 Cute</button>
+                <button class="theme-btn" data-theme="cool">😎 Cool</button>
+                <button class="theme-btn" data-theme="aesthetic">✨ Aesthetic</button>
+            </div>
+        </div>
+
+        <button class="generate-btn" onclick="generateUsernames()">
+            Generate Usernames
+        </button>
+
+        <div class="usernames" id="usernames">
+            <div class="empty-state">
+                Click "Generate Usernames" to get started!
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Username word banks for different themes
+        const themes = {
+            gaming: {
+                prefixes: ['Pro', 'Epic', 'Shadow', 'Dark', 'Fire', 'Ice', 'Storm', 'Lightning', 'Cyber', 'Neon', 'Alpha', 'Beta', 'Omega', 'Ultra', 'Mega', 'Super', 'Hyper', 'Turbo', 'Nitro', 'Blaze'],
+                words: ['Gamer', 'Player', 'Ninja', 'Warrior', 'Hunter', 'Slayer', 'Master', 'Legend', 'Hero', 'Champion', 'Striker', 'Sniper', 'Assassin', 'Knight', 'Wizard', 'Dragon', 'Phoenix', 'Wolf', 'Tiger', 'Eagle'],
+                suffixes: ['X', 'Pro', 'TTV', '2024', 'YT', 'Gaming', 'Plays', 'Live', 'Stream', 'Boss', 'King', 'Lord', 'God', 'Elite', 'Prime', 'Max', 'Ultra', 'Plus', 'HD', 'Official']
+            },
+            cute: {
+                prefixes: ['Sweet', 'Tiny', 'Little', 'Baby', 'Mini', 'Soft', 'Fluffy', 'Kawaii', 'Pretty', 'Lovely', 'Adorable', 'Precious', 'Gentle', 'Tender', 'Cozy', 'Snuggly', 'Bubbly', 'Giggly', 'Cheerful', 'Happy'],
+                words: ['Kitten', 'Puppy', 'Bunny', 'Panda', 'Bear', 'Fox', 'Deer', 'Owl', 'Bird', 'Butterfly', 'Flower', 'Rose', 'Daisy', 'Lily', 'Cherry', 'Peach', 'Berry', 'Honey', 'Sugar', 'Cookie'],
+                suffixes: ['Chan', 'Kun', 'Pie', 'Cake', 'Love', 'Heart', 'Angel', 'Star', 'Moon', 'Sun', 'Dream', 'Wish', 'Magic', 'Wonder', 'Joy', 'Smile', 'Hug', 'Kiss', 'Cuddle', 'Snuggle']
+            },
+            cool: {
+                prefixes: ['Cool', 'Chill', 'Smooth', 'Sharp', 'Bold', 'Wild', 'Fierce', 'Strong', 'Tough', 'Brave', 'Rebel', 'Rogue', 'Savage', 'Beast', 'Venom', 'Frost', 'Steel', 'Iron', 'Stone', 'Thunder'],
+                words: ['Vibe', 'Wave', 'Blade', 'Edge', 'Force', 'Power', 'Storm', 'Wind', 'Fire', 'Ice', 'Soul', 'Spirit', 'Ghost', 'Phantom', 'Shadow', 'Void', 'Chaos', 'Fury', 'Rage', 'Wrath'],
+                suffixes: ['Dude', 'Bro', 'Guy', 'Man', 'Boss', 'Chief', 'King', 'Lord', 'Master', 'Legend', 'Myth', 'Icon', 'Star', 'Hero', 'Ace', 'Pro', 'Elite', 'Prime', 'Max', 'Ultra']
+            },
+            aesthetic: {
+                prefixes: ['Dreamy', 'Ethereal', 'Cosmic', 'Celestial', 'Mystic', 'Serene', 'Tranquil', 'Peaceful', 'Gentle', 'Soft', 'Pastel', 'Vintage', 'Retro', 'Boho', 'Artsy', 'Creative', 'Poetic', 'Whimsical', 'Enchanted', 'Magical'],
+                words: ['Moon', 'Star', 'Sky', 'Cloud', 'Ocean', 'Wave', 'Breeze', 'Mist', 'Dawn', 'Dusk', 'Rose', 'Lily', 'Sage', 'Ivy', 'Fern', 'Moss', 'Stone', 'Crystal', 'Pearl', 'Opal'],
+                suffixes: ['Vibes', 'Glow', 'Aura', 'Dreams', 'Whispers', 'Echoes', 'Waves', 'Mist', 'Dust', 'Light', 'Shine', 'Bloom', 'Bliss', 'Grace', 'Charm', 'Magic', 'Wonder', 'Beauty', 'Serenity', 'Harmony']
+            }
+        };
+
+        let currentTheme = 'gaming';
+
+        // Theme selection
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentTheme = this.dataset.theme;
+            });
+        });
+
+        // Generate random number
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // Generate a single username
+        function generateUsername(theme) {
+            const themeData = themes[theme];
+            const patterns = [
+                // Pattern 1: Prefix + Word
+                () => {
+                    const prefix = themeData.prefixes[Math.floor(Math.random() * themeData.prefixes.length)];
+                    const word = themeData.words[Math.floor(Math.random() * themeData.words.length)];
+                    return prefix + word;
+                },
+                // Pattern 2: Word + Suffix
+                () => {
+                    const word = themeData.words[Math.floor(Math.random() * themeData.words.length)];
+                    const suffix = themeData.suffixes[Math.floor(Math.random() * themeData.suffixes.length)];
+                    return word + suffix;
+                },
+                // Pattern 3: Prefix + Word + Number
+                () => {
+                    const prefix = themeData.prefixes[Math.floor(Math.random() * themeData.prefixes.length)];
+                    const word = themeData.words[Math.floor(Math.random() * themeData.words.length)];
+                    const number = getRandomInt(1, 9999);
+                    return prefix + word + number;
+                },
+                // Pattern 4: Word + Number + Suffix
+                () => {
+                    const word = themeData.words[Math.floor(Math.random() * themeData.words.length)];
+                    const number = getRandomInt(1, 999);
+                    const suffix = themeData.suffixes[Math.floor(Math.random() * themeData.suffixes.length)];
+                    return word + number + suffix;
+                },
+                // Pattern 5: Prefix + Word + Suffix
+                () => {
+                    const prefix = themeData.prefixes[Math.floor(Math.random() * themeData.prefixes.length)];
+                    const word = themeData.words[Math.floor(Math.random() * themeData.words.length)];
+                    const suffix = themeData.suffixes[Math.floor(Math.random() * themeData.suffixes.length)];
+                    return prefix + word + suffix;
+                }
+            ];
+
+            const pattern = patterns[Math.floor(Math.random() * patterns.length)];
+            return pattern();
+        }
+
+        // Generate 3 usernames
+        function generateUsernames() {
+            const usernamesContainer = document.getElementById('usernames');
+            const usernames = [];
+            
+            // Generate 3 unique usernames
+            while (usernames.length < 3) {
+                const username = generateUsername(currentTheme);
+                if (!usernames.includes(username)) {
+                    usernames.push(username);
+                }
+            }
+
+            // Create HTML for usernames
+            usernamesContainer.innerHTML = usernames.map(username => `
+                <div class="username-item">
+                    <span class="username-text">${username}</span>
+                    <button class="copy-btn" onclick="copyToClipboard('${username}', this)">
+                        Copy
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Copy to clipboard function
+        async function copyToClipboard(text, button) {
+            try {
+                await navigator.clipboard.writeText(text);
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            } catch (err) {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            }
+        }
+    </script>
+</body>
+</html>
